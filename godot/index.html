@@ -22,8 +22,12 @@ body {
 	display: block;
 }
 
-#canvas:focus {
-	outline: none;
+/* The canvas is focusable (the Godot export gives it tabindex=0 at runtime) and the ring was
+   suppressed with nothing replacing it, so a keyboard user who landed on the game saw no sign
+   of it. :focus-visible only: a pointer user still sees no ring. */
+#canvas:focus-visible {
+	outline: 3px solid #f2e8d5;
+	outline-offset: -3px;
 }
 
 #status, #status-splash, #status-progress {
@@ -95,7 +99,7 @@ body {
 
 	</head>
 	<body>
-		<canvas id="canvas">
+		<canvas id="canvas" role="application" aria-label="O Empire: Ward the Flowering Rot, a Godot game. The page takes keyboard input once the canvas has focus.">
 			Your browser does not support the canvas tag.
 		</canvas>
 
