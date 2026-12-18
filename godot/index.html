@@ -25,7 +25,7 @@ body {
 /* The canvas is focusable (the Godot export gives it tabindex=0 at runtime) and the ring was
    suppressed with nothing replacing it, so a keyboard user who landed on the game saw no sign
    of it. :focus-visible only: a pointer user still sees no ring. */
-#canvas:focus-visible {
+html.kb #canvas:focus-visible {
 	outline: 3px solid #f2e8d5;
 	outline-offset: -3px;
 }

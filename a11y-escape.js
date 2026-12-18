@@ -34,6 +34,11 @@
     b.addEventListener('click', function () { cv.blur(); });
     document.body.insertBefore(b, document.body.firstChild);
 
+    // Marks the document on the first real key press so the focus ring in the style block can be
+    // scoped to html.kb: the engine focuses the canvas at boot and Chrome counts that as
+    // keyboard-visible, so an unscoped ring would paint for every visitor.
+    addEventListener('keydown', function () { document.documentElement.classList.add('kb'); }, true);
+
     addEventListener('keydown', function (e) {
       if (e.key !== 'Tab') return;
       if (document.activeElement !== cv) return;
