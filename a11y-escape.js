@@ -42,8 +42,15 @@
       for (var i = 0; i < cand.length; i++) {
         var el = cand[i];
         if (el === b || el === cv) continue;
+        // A control can be the right size and still refuse focus: inside an inert subtree (kin's
+        // camera modes are inert until onboarding ends), or disabled. Calling focus() on one of
+        // those leaves focus on this clipped button, so the pill kept naming an action already
+        // taken. Skip them, and only count a candidate once focus actually moved to it.
+        if (el.disabled || el.closest('[inert]')) continue;
         var r = el.getBoundingClientRect();
-        if (r.width > 4 && r.height > 4) { el.focus(); return; }
+        if (r.width <= 4 || r.height <= 4) continue;
+        el.focus();
+        if (document.activeElement === el) return;
       }
       if (!document.body.hasAttribute('tabindex')) document.body.setAttribute('tabindex', '-1');
       document.body.focus();
@@ -85,6 +92,15 @@
   }
   if (!build()) {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
-    else requestAnimationFrame(build);
+    else {
+      // Some pages build their canvas from a module that finishes after this file runs
+      // (tidemill's root does), so one frame later is still too early. Keep asking for a
+      // second, then stop: a page with no canvas has nothing to escape from.
+      var tries = 0;
+      (function again() {
+        if (build() || ++tries > 60) return;
+        requestAnimationFrame(again);
+      })();
+    }
   }
 })();
