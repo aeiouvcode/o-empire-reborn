@@ -42,10 +42,12 @@
       for (var i = 0; i < cand.length; i++) {
         var el = cand[i];
         if (el === b || el === cv) continue;
-        // A control can be the right size and still refuse focus: inside an inert subtree (kin's
-        // camera modes are inert until onboarding ends), or disabled. Calling focus() on one of
-        // those leaves focus on this clipped button, so the pill kept naming an action already
-        // taken. Skip them, and only count a candidate once focus actually moved to it.
+        // THE RULE: a focus move is verified by where focus went, never by calling focus(). On an
+        // inert or disabled control focus() is a silent no-op, so a handler that assumes the move
+        // succeeded reports a destination it never reached and leaves the pill naming an action
+        // already taken. kin's root is the proof: the first control after the canvas sits in an
+        // inert subtree until onboarding ends. Skip disabled and [inert] candidates, and accept
+        // one only once document.activeElement has actually moved to it.
         if (el.disabled || el.closest('[inert]')) continue;
         var r = el.getBoundingClientRect();
         if (r.width <= 4 || r.height <= 4) continue;
