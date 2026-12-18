@@ -19,7 +19,10 @@
  */
 (function () {
   function build() {
-    var cv = document.getElementById('canvas');
+    // The engine's canvas is not always id="canvas": this fleet has pages with #c, #cv and #gl,
+    // and on those the script returned here and no escape button was ever created. Fall back to
+    // the first canvas on the page rather than requiring one particular id.
+    var cv = document.getElementById('canvas') || document.querySelector('canvas');
     if (!cv) return false;
     if (!cv.getAttribute('aria-label')) {
       cv.setAttribute('role', 'application');
