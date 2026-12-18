@@ -93,14 +93,14 @@
   if (!build()) {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
     else {
-      // Some pages build their canvas from a module that finishes after this file runs
-      // (tidemill's root does), so one frame later is still too early. Keep asking for a
-      // second, then stop: a page with no canvas has nothing to escape from.
+      // Some pages build their canvas from a module that finishes well after this file runs:
+      // tidemill's root loads three.js and only then has a canvas, measured at about twelve
+      // seconds on the served page. One frame, and even one second, is too early. Keep asking
+      // for twenty seconds, then stop - a page with no canvas has nothing to escape from.
       var tries = 0;
-      (function again() {
-        if (build() || ++tries > 60) return;
-        requestAnimationFrame(again);
-      })();
+      var timer = setInterval(function () {
+        if (build() || ++tries > 100) clearInterval(timer);
+      }, 200);
     }
   }
 })();
